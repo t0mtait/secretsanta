@@ -1,0 +1,23 @@
+services:
+  secretsanta:
+    container_name: secretsanta
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: secretsanta:latest
+    restart: unless-stopped
+    ports:
+      - "5007:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      # Explicit so the log store never depends on the process working directory.
+      - APP_DATA_DIR=/app/data
+    env_file:
+      - .env.local
+    volumes:
+      # Bind mount to the host: log entries survive container recreation,
+      # image rebuilds and redeploys.
+      - ./data:/app/data:rw
+

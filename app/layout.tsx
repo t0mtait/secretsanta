@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Secret Santa Assignment App",
-  description: "A simple app to assign Secret Santa pairs",
+  title: "Foolproof-ish SSM",
+  description:
+    "Organize your Secret Santa gift exchange with automatic pairing verification and anonymous Santa-to-Giftee Q&A.",
 };
 
 export default function RootLayout({
@@ -24,9 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         {children}
       </body>
     </html>

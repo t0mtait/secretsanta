@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Evergreen rounded background -->
+  <rect width="64" height="64" rx="16" fill="#064e3b"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#facc15" stroke-width="2" stroke-opacity="0.6"/>
+  <!-- Snowflakes -->
+  <circle cx="14" cy="14" r="1.5" fill="#ffffff" fill-opacity="0.8"/>
+  <circle cx="52" cy="16" r="2" fill="#ffffff" fill-opacity="0.7"/>
+  <circle cx="12" cy="46" r="1.5" fill="#ffffff" fill-opacity="0.6"/>
+  <!-- Santa Hat -->
+  <path d="M16 40C18 22 30 12 46 16C42 24 44 30 48 36L16 40Z" fill="#dc2626"/>
+  <path d="M22 38C25 25 33 17 45 18" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+  <!-- Pom-pom -->
+  <circle cx="49" cy="17" r="6" fill="#ffffff"/>
+  <circle cx="47" cy="15" r="2" fill="#f1f5f9"/>
+  <!-- Fluffy white brim -->
+  <rect x="12" y="37" width="40" height="11" rx="5.5" fill="#ffffff"/>
+  <rect x="14" y="39" width="36" height="4" rx="2" fill="#f8fafc"/>
+  <!-- Holly berry accent -->
+  <circle cx="20" cy="42" r="2.2" fill="#dc2626"/>
+  <circle cx="24" cy="43" r="2" fill="#b91c1c"/>
+</svg>

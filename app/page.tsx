@@ -300,6 +300,10 @@ export default function Home() {
   const [questionText, setQuestionText] = useState("");
   const [qnaStatus, setQnaStatus] = useState<{ ok: boolean; message: string } | null>(null);
   const [isSubmittingQna, setIsSubmittingQna] = useState(false);
+  // Whether anonymous Q&A email sending is switched on, read from the
+  // server at runtime. `null` means "not known yet" -- the UI waits for
+  // the answer rather than briefly offering a form that will be refused.
+  const [anonEnabled, setAnonEnabled] = useState<boolean | null>(null);
 
   // App Logs state
   const [appLogs, setAppLogs] = useState<AppLogEntry[]>([]);
@@ -342,6 +346,27 @@ export default function Home() {
     }
   }, [activeTab]);
 
+  // Read the runtime feature flags once on mount. Until this resolves,
+  // `anonEnabled` is null and the Q&A surface stays inert.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/config")
+      .then(async (r) => ({ ok: r.ok, data: await safeJson(r) }))
+      .then(({ ok, data }) => {
+        if (cancelled) return;
+        setAnonEnabled(ok && typeof data?.anonymousEmailEnabled === "boolean" ? data.anonymousEmailEnabled : false);
+      })
+      .catch(() => {
+        // If the config cannot be read, treat the feature as off. A
+        // participant getting an explanatory notice beats getting a form
+        // that fails on submit.
+        if (!cancelled) setAnonEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Inspect URL query params (?ask=...) on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -366,6 +391,12 @@ export default function Home() {
         }
         setAskToken(askParam);
         setTokenRecipientName(typeof data.recipientName === "string" ? data.recipientName : null);
+        // The server is the authority on whether the feature is on. If it
+        // says the feature is off, say so here rather than letting the
+        // participant fill in a form that will be refused.
+        if (data.anonymousEmailEnabled === false) {
+          setQnaStatus({ ok: false, message: ANONYMOUS_DISABLED_MESSAGE });
+        }
       })
       .catch(() => {
         setQnaStatus({

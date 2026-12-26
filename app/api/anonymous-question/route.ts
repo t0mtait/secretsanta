@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { decryptQnaToken } from "@/lib/qna-token";
 import { escapeHtml, sendMailerooEmail } from "@/lib/maileroo";
 import { recordEmailLog } from "@/lib/email-logger";
+import { ANONYMOUS_DISABLED_MESSAGE, anonymousEmailEnabled } from "@/lib/feature-flags";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -15,14 +16,29 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid or expired token" }, { status: 400 });
   }
 
+  // Report the disabled state to the client so the UI can show the
+  // notice without the participant having to submit into a wall.
   return NextResponse.json({
     ok: true,
     mode: "ask",
     recipientName: payload.recipientName,
+    anonymousEmailEnabled: anonymousEmailEnabled(),
   });
 }
 
 export async function POST(req: Request) {
+  // The feature flag is enforced HERE, on the server, not in the UI.
+  // The client is a public page anyone can POST to directly, so a
+  // client-side-only gate would stop the button while still sending the
+  // email. Checked before the body is parsed so a disabled route costs
+  // nothing and touches no provider.
+  if (!anonymousEmailEnabled()) {
+    return NextResponse.json(
+      { error: ANONYMOUS_DISABLED_MESSAGE, anonymousEmailEnabled: false },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = await req.json();
 
